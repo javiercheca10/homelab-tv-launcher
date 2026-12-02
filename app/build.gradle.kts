@@ -37,11 +37,13 @@ android {
     signingConfigs {
         create("release") {
             val ksFile = rootProject.file("keystore/release.jks")
-            if (ksFile.exists()) {
+            val ksStorePassword = prop("signing.storePassword", "")
+            val ksKeyPassword = prop("signing.keyPassword", "")
+            if (ksFile.exists() && ksStorePassword.isNotBlank() && ksKeyPassword.isNotBlank()) {
                 storeFile = ksFile
-                storePassword = prop("signing.storePassword", "homelab123")
+                storePassword = ksStorePassword
                 keyAlias = prop("signing.keyAlias", "homelab")
-                keyPassword = prop("signing.keyPassword", "homelab123")
+                keyPassword = ksKeyPassword
             } else {
                 initWith(signingConfigs.getByName("debug"))
             }
