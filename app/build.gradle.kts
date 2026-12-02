@@ -34,18 +34,18 @@ android {
         buildConfigField("String", "DEFAULT_TAILSCALE_IP", "\"${prop("tailscale.ip", "")}\"")
     }
 
+    val ksFile = rootProject.file("keystore/release.jks")
+    val ksStorePassword = prop("signing.storePassword", "")
+    val ksKeyPassword = prop("signing.keyPassword", "")
+    val hasReleaseSigning = ksFile.exists() && ksStorePassword.isNotBlank() && ksKeyPassword.isNotBlank()
+
     signingConfigs {
-        create("release") {
-            val ksFile = rootProject.file("keystore/release.jks")
-            val ksStorePassword = prop("signing.storePassword", "")
-            val ksKeyPassword = prop("signing.keyPassword", "")
-            if (ksFile.exists() && ksStorePassword.isNotBlank() && ksKeyPassword.isNotBlank()) {
+        if (hasReleaseSigning) {
+            create("release") {
                 storeFile = ksFile
                 storePassword = ksStorePassword
                 keyAlias = prop("signing.keyAlias", "homelab")
                 keyPassword = ksKeyPassword
-            } else {
-                initWith(signingConfigs.getByName("debug"))
             }
         }
     }
@@ -54,7 +54,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName(if (hasReleaseSigning) "release" else "debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
